@@ -2,11 +2,10 @@ import { Component, Input, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { Product } from '../../../core/model/product.model';
-import { ProductService } from '../../../core/services/product.service';
+import { CatalogService } from '../../../core/services/catalog.service';
 import { CartService } from '../../../core/services/cart.service';
 import { ProductCardComponent } from '../components/product-card/product-card.component';
 import { FilterCriteria, ProductFilterBarComponent } from '../product-filter-bar/product-filter-bar.component';
-import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-product-catalog',
@@ -16,9 +15,8 @@ import { ToastService } from '../../../core/services/toast.service';
   styleUrl: './product-catalog.component.scss',
 })
 export class ProductCatalogComponent implements OnInit {
-  private productService = inject(ProductService);
+  private productService = inject(CatalogService);
   private cartService = inject(CartService);
-  private toastService = inject(ToastService);
   private router = inject(Router);
   products: Product[] = [];
   allLoadedProducts: Product[] = [];   // Danh sách gốc đầy đủ để làm dữ liệu lọc
@@ -112,7 +110,7 @@ export class ProductCatalogComponent implements OnInit {
       error: (err) => {
         console.error('Lỗi khi tải danh sách sản phẩm:', err);
         this.errorMessage =
-          'Không thể kết nối đến máy chủ DummyJSON. Vui lòng kiểm tra lại kết nối mạng!';
+          'Không tải được danh sách sản phẩm từ máy chủ ShopHub.';
         this.isLoading = false;
       },
     });
@@ -152,42 +150,8 @@ export class ProductCatalogComponent implements OnInit {
     this.goToPage(this.currentPage - 1);
   }
 
-  deleteProduct(product: Product): void {
-    // Kiểm tra xem món này có đang nằm trong giỏ hàng không
-    const isInCart = this.cartService.getItemQuantity(product.id) > 0;
-
-    // Nội dung cảnh báo thông minh
-    const confirmMessage = isInCart
-      ? `⚠️ Sản phẩm "${product.title}" ĐANG CÓ TRONG GIỎ HÀNG!\n\nNếu bạn xóa, sản phẩm này cũng sẽ bị gỡ khỏi giỏ hàng. Bạn có chắc chắn muốn xóa không?`
-      : `Bạn có chắc muốn xóa "${product.title}" không?`;
-
-    if (!confirm(confirmMessage)) {
-      return;
-    }
-
-    this.productService.deleteProduct(product.id).subscribe({
-      next: () => {
-        // Xóa trên danh sách hiển thị
-        this.products = this.products.filter((p) => String(p.id) !== String(product.id));
-        this.totalProducts = Math.max(0, this.totalProducts - 1);
-
-        // Đồng thời gỡ khỏi giỏ hàng nếu đang có trong giỏ
-        if (isInCart) {
-          this.cartService.removeFromCart(product.id);
-        }
-
-        this.toastService.success(`Đã xóa sản phẩm "${product.title}" thành công!`);
-      },
-      error: (err) => {
-        console.error('Lỗi khi xóa sản phẩm:', err);
-        this.toastService.error('Có lỗi xảy ra khi xóa sản phẩm!');
-      },
-    });
-  }
-
   onAddToCart(product: Product): void {
     this.cartService.addToCart(product, 1);
-    // this.toastService.success(`Đã thêm "${product.title}" vào giỏ hàng! 🛒`);
   }
 
   onBuyNow(product: Product): void {

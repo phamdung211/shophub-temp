@@ -2,7 +2,7 @@ import { Component, Input, OnInit, OnChanges, SimpleChanges, inject } from '@ang
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Product } from '../../../../../core/model/product.model';
-import { ProductService } from '../../../../../core/services/product.service';
+import { CatalogService } from '../../../../../core/services/catalog.service';
 import { VndCurrencyPipe } from '../../../../../shared/pipes/vnd-currency.pipe';
 import { DiscountCalculatorPipe } from '../../../../../shared/pipes/discount-calculator.pipe';
 import { ImageFallbackDirective } from '../../../../../shared/directives/image-fallback.directive';
@@ -68,7 +68,7 @@ import { ImageFallbackDirective } from '../../../../../shared/directives/image-f
   `,
 })
 export class RelatedProductsComponent implements OnInit, OnChanges {
-  private productService = inject(ProductService);
+  private productService = inject(CatalogService);
 
   @Input() category?: string;
   @Input() currentProductId?: number;

@@ -2,7 +2,7 @@ import { Component, Input, OnInit, OnChanges, SimpleChanges, inject } from '@ang
 import { CommonModule, Location } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { Product } from '../../../core/model/product.model';
-import { ProductService } from '../../../core/services/product.service';
+import { CatalogService } from '../../../core/services/catalog.service';
 import { CartService } from '../../../core/services/cart.service';
 import { VndCurrencyPipe } from '../../../shared/pipes/vnd-currency.pipe';
 import { DiscountCalculatorPipe } from '../../../shared/pipes/discount-calculator.pipe';
@@ -26,7 +26,7 @@ import { RelatedProductsComponent } from './components/related-products/related-
   styleUrl: './product-detail.component.scss',
 })
 export class ProductDetailComponent implements OnInit, OnChanges {
-  private productService = inject(ProductService);
+  private productService = inject(CatalogService);
   private cartService = inject(CartService);
   private location = inject(Location);
   private router = inject(Router);

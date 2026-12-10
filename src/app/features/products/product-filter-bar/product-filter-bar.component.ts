@@ -10,7 +10,7 @@ import {
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ProductService } from '../../../core/services/product.service';
+import { CatalogService } from '../../../core/services/catalog.service';
 
 export interface FilterCriteria {
   keyword: string;
@@ -29,7 +29,7 @@ export interface FilterCriteria {
 })
 export class ProductFilterBarComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
-  private productService = inject(ProductService);
+  private productService = inject(CatalogService);
 
   // FormControl quản lý ô tìm kiếm
   searchControl = new FormControl('', { nonNullable: true });
@@ -52,11 +52,7 @@ export class ProductFilterBarComponent implements OnInit {
 
   categories: { label: string; value: string }[] = [
     { label: 'Tất cả danh mục', value: 'all' },
-    { label: 'Smartphones', value: 'smartphones' },
-    { label: 'Laptops', value: 'laptops' },
-    { label: 'Fragrances', value: 'fragrances' },
     { label: 'Beauty', value: 'beauty' },
-    { label: 'Groceries', value: 'groceries' },
   ];
 
   ngOnInit(): void {
@@ -74,7 +70,7 @@ export class ProductFilterBarComponent implements OnInit {
         this.searchChange.emit(keyword.trim());
       });
 
-    // 2. Tải danh mục thực tế từ DummyJSON REST API
+    // 2. Tải danh mục thực tế từ Spring Boot API
     this.productService
       .getCategories()
       .pipe(takeUntilDestroyed(this.destroyRef))

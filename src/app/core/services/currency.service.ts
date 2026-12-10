@@ -20,7 +20,10 @@ export class CurrencyService {
         localStorage.setItem('shophub_currency', next);
     }
 
-    // Format giá tiền theo loại tiền tệ hiện tại
+    toUsd(vndAmount: number): number {
+        return vndAmount / this.EXCHANGE_RATE;
+    }
+
     format(usdAmount: number | null | undefined): string {
         if (usdAmount == null || !Number.isFinite(usdAmount)) return '—';
 
