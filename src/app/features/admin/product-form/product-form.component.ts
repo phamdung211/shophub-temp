@@ -2,8 +2,7 @@ import { Component, Input, OnInit, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 
-import { Product } from '../../../core/model/product.model';
-import { ProductService } from '../../../core/services/product.service';
+import { ProductService, type ProductWriteRequest } from '../../../core/services/product.service';
 import { ValidationMessageComponent } from '../../../shared/components/validation-message/validation-message.component';
 import { HasUnsavedChanges } from '../../../core/guards/unsaved-changes.guard';
 
@@ -128,17 +127,15 @@ export class ProductFormComponent implements OnInit, HasUnsavedChanges {
 
     const value = this.productForm.getRawValue();
 
-    const newProduct: Partial<Product> = {
+    const newProduct: ProductWriteRequest = {
       title: value.title!,
       description: value.description!,
       price: Number(value.price),
       discountPercentage: Number(value.discountPercentage),
-      rating: 5,
       stock: Number(value.stock),
       brand: value.brand!,
       category: value.category!,
       thumbnail: value.thumbnail!,
-      images: [value.thumbnail!],
     };
 
     this.isSubmitting = true;
@@ -151,7 +148,7 @@ export class ProductFormComponent implements OnInit, HasUnsavedChanges {
           this.router.navigate(['/admin/products']);
         },
         error: (err) => {
-          this.toastService.error('Cập nhật thất bại!');
+          this.toastService.error(err.error?.description || 'Cập nhật thất bại!');
           this.isSubmitting = false;
         }
       });
@@ -165,7 +162,7 @@ export class ProductFormComponent implements OnInit, HasUnsavedChanges {
         },
         error: (err) => {
           console.error('Lỗi khi thêm sản phẩm:', err);
-          this.toastService.error('Có lỗi xảy ra khi gọi DummyJSON API!');
+          this.toastService.error(err.error?.description || 'Thêm sản phẩm thất bại!');
           this.isSubmitting = false;
         },
       });
